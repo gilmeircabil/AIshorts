@@ -1,0 +1,30 @@
+services:
+  backend:
+    build: .
+    container_name: openshorts-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - /app/__pycache__
+      - ./output:/app/output
+    environment:
+      - OUTPUT_MAX_GB=8
+      - UPLOADS_MAX_GB=4
+      - SOURCE_RETENTION_SECONDS=7200
+      - JOB_RETENTION_SECONDS=86400
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./dashboard
+      target: dev
+    container_name: openshorts-frontend
+    ports:
+      - "5175:5173"
+    volumes:
+      - ./dashboard:/app
+      - /app/node_modules
+    restart: unless-stopped
+    depends_on:
+      - backend
